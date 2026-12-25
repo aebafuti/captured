@@ -11,6 +11,8 @@ const IMAGES = `${import.meta.env.BASE_URL}assets/images/`;
 export const icon = (name: string) => `${IMAGES}icons/${name}.png`;
 /** コマンド名に使える幅。長い名前は文字を小さくして収める */
 const NAME_WIDTH = 204;
+/** 残り時間のリング。コマンドが出る範囲の中央に置き、この半径から0まで縮む */
+const RING = { y: 774, r: 460 };
 /** 誘惑が効いたときの演出の長さと、最も強くなる精神の減少量 */
 const DAZE_MS = 1300;
 const DAZE_FULL = 50;
@@ -51,10 +53,13 @@ const TEMPLATE = `
     </div>
     <div class="timer" hidden>
       <img src="${icon('timer')}" alt=""><b class="timer-value"></b><small>${escapeHtml(LABEL.second)}</small>
-      <div class="timer-bar"><div class="timer-fill"></div></div>
     </div>
     <div class="panel speech"><img src="${icon('voice')}" alt=""><i class="rule"></i><p class="line" aria-live="polite"></p><i class="next" hidden></i></div>
   </div>
+  <svg class="ring" viewBox="0 0 1080 1920" aria-hidden="true">
+    <circle class="ring-guide" cx="540" cy="${RING.y}" r="${RING.r}"/>
+    <circle class="ring-line" cx="540" cy="${RING.y}" r="${RING.r}"/>
+  </svg>
   <div class="cards"></div>
   <div class="toast" role="status"></div>
   <div class="overlay" hidden></div>
@@ -232,6 +237,8 @@ export class View {
   choose(prompt: Prompt, hurryRatio: number, onHurry: () => void): Promise<CardId | null> {
     const layer = this.$('.cards');
     const timer = this.$('.timer');
+    const ring = this.$('.ring');
+    const ringLine = this.$('.ring-line');
     const chips = this.root.querySelectorAll('.chips li').length;
     const places = placeCards(prompt.cards.map((c) => c.large), chips);
     const total = prompt.time * 1000;
@@ -247,6 +254,7 @@ export class View {
         cancelAnimationFrame(frame);
         layer.replaceChildren();
         timer.hidden = true;
+        ring.classList.remove('show', 'hurry');
         resolve(id);
       };
 
@@ -260,6 +268,7 @@ export class View {
       layer.classList.toggle('locked', lock > 0);
       layer.classList.toggle('dull', hide > 0);
       timer.hidden = false;
+      ring.classList.add('show');
 
       const tick = (now: number) => {
         // 画面が裏に回っている間は時間を進めない
@@ -272,9 +281,10 @@ export class View {
         if (elapsed >= hide) layer.classList.remove('dull');
         const left = Math.max(0, total - elapsed);
         this.$('.timer-value').textContent = (Math.ceil(left / 100) / 10).toFixed(1);
-        this.$('.timer-fill').style.transform = `scaleX(${left / total})`;
+        ringLine.setAttribute('r', String((left / total) * RING.r));
         if (!hurried && left <= total * hurryRatio) {
           hurried = true;
+          ring.classList.add('hurry');
           onHurry();
         }
         if (left <= 0) finish(null);

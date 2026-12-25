@@ -318,9 +318,9 @@ body {
 .timer {
   position: absolute;
   left: calc(248 * var(--u));
-  top: calc(1478 * var(--u));
+  top: calc(1520 * var(--u));
   width: calc(795 * var(--u));
-  height: calc(98 * var(--u));
+  height: calc(64 * var(--u));
   text-shadow: 0 0 calc(12 * var(--u)) #000, 0 0 calc(4 * var(--u)) #000;
   font-family: var(--digit);
 }
@@ -339,18 +339,30 @@ body {
   margin-left: calc(4 * var(--u));
   font-size: calc(32 * var(--u));
 }
-.timer-bar {
+/* 残り時間のリング。文字にかからないよう、コマンドの下に敷く */
+.ring {
   position: absolute;
-  inset: auto 0 0;
-  height: calc(23 * var(--u));
-  padding: calc(3 * var(--u));
-  background: #0a0f1ccc;
-  border: max(1px, calc(2 * var(--u))) solid #8fb4c4b0;
-}
-.timer-fill {
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #ff1f4f, #ff5f7c);
-  transform-origin: left;
+  fill: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+.ring.show {
+  visibility: visible;
+}
+.ring-guide {
+  stroke: #ffffff40;
+  stroke-width: 3;
+}
+.ring-line {
+  stroke: #ff1f4f;
+  stroke-width: 12;
+  filter: drop-shadow(0 0 8px #000);
+}
+.ring.hurry .ring-line {
+  stroke-width: 18;
 }
 
 .speech {
