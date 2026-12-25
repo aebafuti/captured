@@ -625,7 +625,7 @@ body {
   top: calc(42 * var(--u));
   width: calc(48 * var(--u));
 }
-:is(.overlay button, .help .close) {
+:is(.overlay button, .dialog .close) {
   position: relative;
   width: calc(440 * var(--u));
   height: calc(130 * var(--u));
@@ -637,11 +637,11 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
-:is(.overlay button, .help .close):is(:hover, :focus-visible) {
+:is(.overlay button, .dialog .close):is(:hover, :focus-visible) {
   outline: none;
   color: var(--cyan);
 }
-:is(.overlay button, .help .close):is(:hover, :focus-visible)::before {
+:is(.overlay button, .dialog .close):is(:hover, :focus-visible)::before {
   border-color: var(--cyan);
 }
 
@@ -655,8 +655,20 @@ body {
   padding-bottom: calc(150 * var(--u));
 }
 
-/* ヘルプ（相性表） */
-.help {
+/* 右下の角に小さく置く */
+.overlay .credits-open {
+  --cut: calc(16 * var(--u));
+  position: absolute;
+  right: calc(35 * var(--u));
+  bottom: calc(35 * var(--u));
+  width: calc(190 * var(--u));
+  height: calc(64 * var(--u));
+  padding: 0;
+  font-size: calc(28 * var(--u));
+}
+
+/* 画面に重ねるダイアログ（ヘルプ・クレジット） */
+.dialog {
   position: absolute;
   inset: 0;
   display: flex;
@@ -666,11 +678,30 @@ body {
   gap: calc(36 * var(--u));
   background: #040a14fc;
 }
-.help h2 {
+.dialog h2 {
   margin: 0;
   font-family: var(--serif);
   font-size: calc(72 * var(--u));
 }
+
+/* クレジット */
+.credits dl {
+  margin: 0 0 calc(40 * var(--u));
+  text-align: center;
+}
+.credits dt {
+  margin-top: calc(48 * var(--u));
+  color: var(--cyan);
+  font-size: calc(34 * var(--u));
+  font-weight: 700;
+}
+.credits dd {
+  margin: calc(8 * var(--u)) 0 0;
+  font-size: calc(44 * var(--u));
+  line-height: 1.5;
+}
+
+/* ヘルプ（相性表） */
 .help table {
   width: calc(980 * var(--u));
   border-collapse: collapse;

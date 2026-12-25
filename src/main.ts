@@ -20,11 +20,15 @@ function showScreen(kind: 'title' | 'result', html: string): Promise<void> {
   return closed;
 }
 
-await showScreen('title', `
+const titleClosed = showScreen('title', `
   <h1>${escapeHtml(TITLE.題名)}</h1>
   <ol>${TITLE.説明.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ol>
   <button type="button" class="panel">${escapeHtml(TITLE.ボタン)}</button>
+  <button type="button" class="panel credits-open">${escapeHtml(TITLE.クレジットのボタン)}</button>
 `);
+const credits = app.querySelector<HTMLButtonElement>('.credits-open')!;
+credits.addEventListener('click', () => view.openCredits(credits));
+await titleClosed;
 startAudio();
 playSe('start');
 

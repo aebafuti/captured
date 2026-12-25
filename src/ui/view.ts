@@ -1,6 +1,6 @@
 import type { Card, Engine, Prompt } from '../game/engine';
 import { ACTIONS, CAPTURE, COMMANDS, HELP_AFFINITY } from '../data/rules';
-import { CARD_TEXT, DEBUFF_NAME, HELP, LABEL, escapeHtml, fill, lineHtml, type CardId } from '../data/texts';
+import { CARD_TEXT, CREDITS, DEBUFF_NAME, HELP, LABEL, escapeHtml, fill, lineHtml, type CardId } from '../data/texts';
 import { LARGE_SCALE, placeCards } from './layout';
 import { createSteam } from './steam';
 
@@ -35,6 +35,15 @@ function helpHtml(): string {
     <button type="button" class="panel close">${escapeHtml(HELP.閉じる)}</button>`;
 }
 
+function creditsHtml(): string {
+  const items = CREDITS.項目.map((item) => `
+    <dt>${escapeHtml(item.見出し)}</dt>${item.内容.map((line) => `<dd>${escapeHtml(line)}</dd>`).join('')}`).join('');
+  return `
+    <h2>${escapeHtml(CREDITS.見出し)}</h2>
+    <dl>${items}</dl>
+    <button type="button" class="panel close">${escapeHtml(CREDITS.ボタン)}</button>`;
+}
+
 const TEMPLATE = `
   <div class="scene">
     <img class="bg" src="${IMAGES}background.png" alt="" draggable="false">
@@ -63,7 +72,8 @@ const TEMPLATE = `
   <div class="cards"></div>
   <div class="toast" role="status"></div>
   <div class="overlay" hidden></div>
-  <div class="help" role="dialog" aria-modal="true" aria-label="${escapeHtml(HELP.見出し)}" hidden>${helpHtml()}</div>
+  <div class="dialog help" role="dialog" aria-modal="true" aria-label="${escapeHtml(HELP.見出し)}" hidden>${helpHtml()}</div>
+  <div class="dialog credits" role="dialog" aria-modal="true" aria-label="${escapeHtml(CREDITS.見出し)}" hidden>${creditsHtml()}</div>
   <button type="button" class="panel sound" aria-label="${escapeHtml(LABEL.sound)}" aria-pressed="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path class="speaker" d="M3 9.5v5h3.5L11 18.5v-13L6.5 9.5z"/>
@@ -310,38 +320,50 @@ export class View {
     });
   }
 
-  /** 相性表を開く。コマンドを押すと説明を出す。閉じたら、開いたボタンに戻る */
+  /** 相性表を開く。コマンドを押すと説明を出す */
   openHelp(opener: HTMLElement): void {
     const help = this.$('.help');
-    const buttons = [...help.querySelectorAll('button')];
+    const picks = [...help.querySelectorAll<HTMLButtonElement>('.pick')];
     const detail = this.$('.help .detail');
     const paragraph = (textContent: string, className = '') =>
       Object.assign(document.createElement('p'), { textContent, className });
     const show = (picked: HTMLButtonElement | null) => {
-      for (const b of help.querySelectorAll('.pick')) b.setAttribute('aria-pressed', String(b === picked));
+      for (const b of picks) b.setAttribute('aria-pressed', String(b === picked));
       const text = picked && CARD_TEXT[picked.dataset.id as CardId];
       detail.replaceChildren(
         ...(text ? [paragraph(text.効果), paragraph(text.傾向, 'tip')] : [paragraph(HELP.案内, 'guide')]),
       );
     };
+    show(null);
+    for (const b of picks) b.onclick = () => show(b);
+    this.openDialog(help, opener);
+  }
+
+  openCredits(opener: HTMLElement): void {
+    this.openDialog(this.$('.credits'), opener);
+  }
+
+  /** 画面に重ねるダイアログを開く。閉じたら、開いたボタンに戻る */
+  private openDialog(dialog: HTMLElement, opener: HTMLElement): void {
+    const buttons = [...dialog.querySelectorAll('button')];
+    const closeButton = dialog.querySelector<HTMLButtonElement>('.close')!;
     const close = () => {
       removeEventListener('keydown', onKey);
-      help.hidden = true;
+      dialog.hidden = true;
       opener.focus({ preventScroll: true });
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
       if (event.key !== 'Tab') return;
-      // 裏にあるボタンへ移らないように、ヘルプの中だけで巡回する
+      // 裏にあるボタンへ移らないように、ダイアログの中だけで巡回する
       event.preventDefault();
       const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
       const next = at < 0 ? 0 : at + (event.shiftKey ? -1 : 1);
       buttons.at(next % buttons.length)!.focus();
     };
-    help.hidden = false;
-    show(null);
-    for (const b of buttons) b.onclick = b.classList.contains('pick') ? () => show(b) : close;
-    this.$('.help .close').focus({ preventScroll: true });
+    dialog.hidden = false;
+    closeButton.onclick = close;
+    closeButton.focus({ preventScroll: true });
     addEventListener('keydown', onKey);
   }
 

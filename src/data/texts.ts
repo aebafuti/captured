@@ -12,6 +12,7 @@ const result = json['結果の表示'];
 
 export const TITLE = json['タイトル画面'];
 export const RESULT = json['結果画面'];
+export const CREDITS = json['クレジット画面'];
 
 const help = json['ヘルプ画面'];
 export const HELP = {
